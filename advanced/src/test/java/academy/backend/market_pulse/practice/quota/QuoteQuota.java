@@ -1,18 +1,22 @@
 package academy.backend.market_pulse.practice.quota;
 
-import java.util.concurrent.Semaphore;
-
 final class QuoteQuota {
-    private final Semaphore slots;
+    private final int limit;
+    private int activeRequests;
 
-    QuoteQuota(Semaphore slots) {
-        this.slots = slots;
+    QuoteQuota(int limit) {
+        if (limit < 1) {
+            throw new IllegalArgumentException("Лимит запросов должен быть положительным");
+        }
+        this.limit = limit;
     }
 
     void refresh(Runnable request) throws InterruptedException {
-        slots.acquire();
-        // TODO: сохранить свободное место для следующего запроса при любом исходе текущего.
+        if (activeRequests >= limit) {
+            throw new IllegalStateException("Лимит запросов исчерпан");
+        }
+        activeRequests++;
         request.run();
-        slots.release();
+        activeRequests--;
     }
 }

@@ -1,18 +1,15 @@
 package academy.backend.market_pulse.practice.views;
 
-import java.util.concurrent.atomic.AtomicInteger;
-
 final class ViewCounter {
-    private final AtomicInteger views = new AtomicInteger();
+    private int views;
 
     void openCard(Runnable render) {
-        // TODO: учесть каждый успешно показанный экран, когда карточку открывают одновременно.
-        int previous = views.get();
+        int viewsAfterOpen = views + 1;
         render.run();
-        views.set(previous + 1);
+        views = viewsAfterOpen;
     }
 
     int total() {
-        return views.get();
+        return views;
     }
 }

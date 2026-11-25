@@ -5,7 +5,6 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 
 final class WatchList {
-    // TODO: подобрать коллекцию для частых обходов и редких изменений подписок.
     private final Set<String> tickers = new LinkedHashSet<>();
 
     void subscribe(String ticker) {
