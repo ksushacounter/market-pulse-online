@@ -1,0 +1,56 @@
+@base = http://localhost:8080
+@user = sergey
+@password = seminar13
+@reader = anna
+@readerPassword = reader13
+
+### 1. Открываем избранное. Браузер получит HTML с формой
+GET {{base}}/home
+Authorization: Basic {{user}} {{password}}
+
+### 2. Подписываемся на T. Первый запрос вернёт 201, повторный 200
+POST {{base}}/subscribe
+Authorization: Basic {{user}} {{password}}
+Content-Type: application/json
+
+{
+  "ticker": "T"
+}
+
+### Пустой тикер. Пользователь получает 400 с объяснением
+POST {{base}}/subscribe
+Authorization: Basic {{user}} {{password}}
+Content-Type: application/json
+
+{
+  "ticker": ""
+}
+
+### Добавляем вторую бумагу, чтобы проверить фильтр и пагинацию
+POST {{base}}/subscribe
+Authorization: Basic {{user}} {{password}}
+Content-Type: application/json
+
+{
+  "ticker": "GAZP"
+}
+
+### 3. Открываем первую страницу. Пока GET не реализован, он возвращает 501
+GET {{base}}/subscriptions?page=0&size=1
+Authorization: Basic {{user}} {{password}}
+
+### 4. Открываем карточку T. Ищем seminar13-page-t в ответе и в логах запроса к поставщикам
+GET {{base}}/subscriptions?ticker=T&page=0&size=10
+Authorization: Basic {{user}} {{password}}
+X-Trace-Id: seminar13-page-t
+
+### Анна может открыть избранное со своей учётной записью
+GET {{base}}/home
+Authorization: Basic {{reader}} {{readerPassword}}
+
+### Анна пытается оформить подписку и получает 403
+POST {{base}}/subscribe
+Authorization: Basic {{reader}} {{readerPassword}}
+Content-Type: application/json
+
+{"ticker": "T"}

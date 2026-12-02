@@ -1,0 +1,48 @@
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      MARKETPULSE_CONFIG: /usr/local/tomcat/conf/marketpulse.properties
+      MARKETPULSE_REPOSITORY: ${MARKETPULSE_REPOSITORY:-memory}
+    volumes:
+      - ./docker/marketpulse.properties:/usr/local/tomcat/conf/marketpulse.properties:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      quotes:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/home | grep -qx 401"]
+      interval: 30s
+      timeout: 2s
+      retries: 3
+      start_period: 20s
+      start_interval: 2s
+
+  quotes:
+    image: wiremock/wiremock:3.13.1
+    ports:
+      - "127.0.0.1:8089:8080"
+    volumes:
+      - ./docker/quotes:/home/wiremock:ro
+
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: marketpulse
+      POSTGRES_USER: marketpulse
+      POSTGRES_PASSWORD: marketpulse
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - marketpulse-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U marketpulse -d marketpulse"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+
+volumes:
+  marketpulse-data:
